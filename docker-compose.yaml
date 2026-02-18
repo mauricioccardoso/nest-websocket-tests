@@ -1,0 +1,41 @@
+services:
+  dev-backend:
+    build:
+      context: .devDocker/backend
+      dockerfile: Dockerfile.dev
+    container_name: dev-backend
+    restart: unless-stopped
+    command: wait-for dev-db:5432 -t 120  -- /usr/local/bin/start.sh
+    env_file:
+      - ./backend/.env
+    ports:
+      - "9000:3000"
+      - "9001:9001"
+    volumes:
+      - ./backend:/home/node/backend
+    depends_on:
+      - dev-db
+    networks:
+      - dev-db-network
+
+  dev-db:
+    build:
+      context: .devDocker/database
+      dockerfile: Dockerfile.db.dev
+    container_name: dev-db
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "9002:5432"
+    volumes:
+      - .devDocker/database/_dbData:/var/lib/postgresql
+      - .devDocker/database/entrypoint-initdb:/docker-entrypoint-initdb.d/
+      - .devDocker/database/dump:/dump
+    networks:
+      - dev-db-network
+
+networks:
+  dev-db-network:
+    name: dev-db-network
+    driver: bridge

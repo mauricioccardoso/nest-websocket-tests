@@ -1,0 +1,28 @@
+# Use the Node.js 20-slim image as the base image
+FROM node:20-slim
+
+# Wait-for - Packages
+RUN apt update && apt install -y wget ncat procps git
+
+# Wait-for - Used to wait for a specific service (backend-app) within a container to be available
+            # before starting the start.sh script
+RUN wget -q -O /usr/bin/wait-for https://raw.githubusercontent.com/eficode/wait-for/v2.2.3/wait-for && \
+    chmod +x /usr/bin/wait-for
+
+# Install NestJS CLI globally
+RUN npm install -g @nestjs/cli
+
+# Switch to the 'node' user
+USER node
+
+# Set the working directory
+WORKDIR /home/node/backend
+
+# Copy .bash_aliases to the home directory of the 'node' user
+COPY ./.bash_aliases    /home/node
+
+# Copy start.sh script to /usr/local/bin
+COPY ./start.sh         /usr/local/bin
+
+# Define the default command to run the start.sh script
+# CMD [ "/usr/local/bin/start.sh" ]

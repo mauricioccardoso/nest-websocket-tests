@@ -1,0 +1,11 @@
+# Use the latest version of PostgreSQL as the base image
+FROM postgres:latest
+
+# Modify the UID and GID of the 'postgres' user to be 1000
+RUN usermod -u 1000 postgres && groupmod -g 1000 postgres
+
+# Fix permissions on PostgreSQL data directory
+RUN chown -R postgres:postgres /var/lib/postgresql
+
+# Create a dump directory and set permissions
+RUN mkdir /dump && chown -R postgres:postgres /dump

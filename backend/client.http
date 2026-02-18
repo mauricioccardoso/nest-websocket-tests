@@ -1,0 +1,43 @@
+@baseUrl = http://localhost:9000
+@authToken = {{authenticate.response.body.access_token}}
+
+### Criar conta de usuário
+# @name create_account
+POST  {{baseUrl}}/accounts
+Content-Type: application/json
+
+{
+  "name": "user test",
+	"email": "user.test@mail.com",
+	"password": "12345"
+}
+
+
+### Login / Autenticar usuário
+# @name authenticate
+POST  {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+  "email": "user.test@mail.com",
+  "password": "12345"
+}
+
+
+### Criar Nota / fatura
+# @name create_invoice
+POST  {{baseUrl}}/invoices
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "amount": 1300.50,
+  "dueDate": "2026-02-27"
+}
+
+### Listar Todas Notas / faturas - Paginação
+# @name fetch_invoice
+# GET  {{baseUrl}}/invoices
+GET  {{baseUrl}}/invoices?page=1
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
